@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My Cute GF 🎈</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Quicksand:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%; min-height: 100%;
+    overflow-x: hidden;
+    font-family: 'Quicksand', sans-serif;
+    background: linear-gradient(180deg, #e0f7fa 0%, #b2ebf2 30%, #e1f5fe 60%, #fce4ec 100%);
+    touch-action: manipulation;
+  }
+
+  .cloud {
+    position: fixed;
+    background: rgba(255,255,255,0.6);
+    border-radius: 50px;
+    pointer-events: none;
+    animation: cloudFloat linear infinite;
+    z-index: 0;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: rgba(255,255,255,0.6);
+    border-radius: 50%;
+  }
+  @keyframes cloudFloat {
+    0% { transform: translateX(-200px); }
+    100% { transform: translateX(calc(100vw + 200px)); }
+  }
+
+  .stage {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    z-index: 1;
+  }
+
+  .page-title {
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 800;
+    font-size: clamp(26px, 7vw, 48px);
+    color: #0277bd;
+    text-shadow: 0 2px 10px rgba(2,119,189,0.2);
+    margin-top: 3vh;
+    margin-bottom: 2vh;
+    text-align: center;
+  }
+
+  .sub-hint {
+    font-size: clamp(14px, 3.5vw, 18px);
+    color: #0288d1;
+    font-weight: 600;
+    margin-bottom: 3vh;
+    opacity: 0.85;
+    animation: pulseHint 2s ease-in-out infinite;
+    text-align: center;
+  }
+  @keyframes pulseHint { 0%,100%{ opacity: 0.85; } 50%{ opacity: 0.45; } }
+  .sub-hint.hide { opacity: 0; transition: opacity 0.4s; }
+
+  .balloons-row {
+    display: flex;
+    justify-content: center;
+    gap: clamp(12px, 4vw, 30px);
+    flex-wrap: wrap;
+    margin-bottom: 4vh;
+    min-height: 220px;
+  }
+
+  .balloon-wrap {
+    position: relative;
+    width: clamp(90px, 26vw, 130px);
+    height: clamp(140px, 38vw, 200px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+  }
+  .balloon-wrap.popped { cursor: default; pointer-events: none; }
+
+  /* real balloon-like drifting: rise, sway side to side, gentle rotate — each one desynced via inline style vars */
+  .balloon {
+    width: 100%;
+    aspect-ratio: 0.78;
+    position: relative;
+    animation-name: balloonFloat;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    animation-duration: var(--float-dur, 3.4s);
+    animation-delay: var(--float-delay, 0s);
+  }
+  @keyframes balloonFloat {
+    0%   { transform: translate(0, 0)       rotate(-3deg); }
+    25%  { transform: translate(6px, -14px) rotate(2deg); }
+    50%  { transform: translate(-3px, -24px) rotate(-2deg); }
+    75%  { transform: translate(-7px, -12px) rotate(3deg); }
+    100% { transform: translate(0, 0)       rotate(-3deg); }
+  }
+
+  .balloon-body {
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), transparent 50%),
+                radial-gradient(circle at 50% 50%, #42a5f5, #1e88e5 60%, #1565c0);
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    box-shadow: inset -6px -6px 16px rgba(0,0,0,0.15), 0 8px 20px rgba(21,101,192,0.25);
+    position: relative;
+  }
+  .balloon-body::after {
+    content: '';
+    position: absolute;
+    top: 18%; left: 22%;
+    width: 18%; height: 12%;
+    background: rgba(255,255,255,0.45);
+    border-radius: 50%;
+    transform: rotate(-35deg);
+  }
+
+  .balloon-knot {
+    width: 10px; height: 8px;
+    background: #1565c0;
+    margin-top: -2px;
+    clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+  }
+
+  .balloon-string {
+    width: 1.5px;
+    height: 50px;
+    background: linear-gradient(180deg, #90caf9, rgba(144,202,249,0.3));
+    margin-top: 1px;
+  }
+
+  /* Pop -> balloon flies away upward off-screen instead of just fading */
+  .balloon.flying-away {
+    animation: none !important;
+    transition: transform 0.7s cubic-bezier(0.3,0.6,0.4,1), opacity 0.7s ease;
+    transform: translate(20px, -260px) scale(0.4) rotate(25deg) !important;
+    opacity: 0;
+  }
+
+  .pop-particles {
+    position: absolute;
+    top: 40%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 10;
+  }
+  .pop-particle {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    animation: popOut 0.6s ease-out forwards;
+  }
+  @keyframes popOut {
+    0% { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--px), var(--py)) scale(0); opacity: 0; }
+  }
+
+  .photo-reveal {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: clamp(100px, 28vw, 150px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid #fff;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2), 0 0 0 3px #90caf9;
+    opacity: 0;
+    transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 5;
+  }
+  .photo-reveal.show {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  .photo-reveal img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+
+  .photo-hearts {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(130px, 36vw, 190px);
+    height: clamp(130px, 36vw, 190px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .photo-hearts.show { opacity: 1; }
+  .photo-hearts span {
+    position: absolute;
+    font-size: 16px;
+    animation: heartSpin 4s linear infinite;
+  }
+  @keyframes heartSpin {
+    0% { transform: rotate(0deg) translateX(55px) rotate(0deg); }
+    100% { transform: rotate(360deg) translateX(55px) rotate(-360deg); }
+  }
+
+  .message-section {
+    max-width: 600px;
+    width: 100%;
+    text-align: center;
+    margin-top: 2vh;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s ease;
+  }
+  .message-section.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .message-card {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(10px);
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1), 0 0 0 1px rgba(255,255,255,0.5);
+  }
+
+  .message-text {
+    font-size: clamp(15px, 4vw, 20px);
+    line-height: 1.8;
+    color: #37474f;
+    font-weight: 600;
+    white-space: pre-line;
+  }
+  .message-text .love { color: #d24f66; font-weight: 700; }
+
+  .message-footer {
+    margin-top: 18px;
+    font-size: 28px;
+  }
+
+  .final-btn {
+    display: inline-block;
+    margin-top: 20px;
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 700;
+    font-size: clamp(15px, 4vw, 19px);
+    color: #fff;
+    background: linear-gradient(135deg, #42a5f5, #1e88e5);
+    border: none;
+    padding: 14px 40px;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(33,150,243,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .final-btn:hover { transform: scale(1.05); box-shadow: 0 8px 28px rgba(33,150,243,0.5); }
+  .final-btn:active { transform: scale(0.97); }
+
+  .confetti {
+    position: fixed;
+    pointer-events: none;
+    z-index: 20;
+    animation: confettiFall 3s ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media (max-width: 480px) {
+    .balloons-row { gap: 10px; }
+    .message-card { padding: 22px 18px; border-radius: 20px; }
+  }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div class="cloud" style="width:120px;height:40px;top:8%;animation-duration:25s;animation-delay:0s;">
+  <div style="width:50px;height:50px;top:-25px;left:15px;"></div>
+  <div style="width:40px;height:40px;top:-15px;left:55px;"></div>
+</div>
+<div class="cloud" style="width:100px;height:35px;top:18%;animation-duration:30s;animation-delay:-10s;">
+  <div style="width:45px;height:45px;top:-22px;left:12px;"></div>
+  <div style="width:35px;height:35px;top:-12px;left:50px;"></div>
+</div>
+<div class="cloud" style="width:140px;height:45px;top:5%;animation-duration:28s;animation-delay:-18s;">
+  <div style="width:55px;height:55px;top:-28px;left:18px;"></div>
+  <div style="width:45px;height:45px;top:-18px;left:65px;"></div>
+</div>
+
+<div class="stage">
+  <div class="page-title">Pop the Balloons! 🎈</div>
+  <div class="sub-hint" id="subHint">Tap the blue balloons to reveal a surprise</div>
+
+  <div class="balloons-row" id="balloonsRow">
+    <!-- Balloon 1 -->
+    <div class="balloon-wrap" id="bw1" onclick="popBalloon(1)">
+      <div class="balloon" id="b1" style="--float-dur:3.2s; --float-delay:0s;">
+        <div class="balloon-body"></div>
+        <div class="balloon-knot"></div>
+        <div class="balloon-string"></div>
+      </div>
+      <div class="pop-particles" id="pp1"></div>
+      <div class="photo-reveal" id="ph1">
+        <img src="photo1.jpg" alt="My Love" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect fill=%22%23e3f2fd%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22%231565c0%22 font-size=%2230%22>📸</text></svg>'">
+      </div>
+      <div class="photo-hearts" id="phh1">
+        <span style="animation-delay:0s">💙</span>
+        <span style="animation-delay:0.5s">💖</span>
+        <span style="animation-delay:1s">💙</span>
+        <span style="animation-delay:1.5s">💖</span>
+        <span style="animation-delay:2s">💙</span>
+        <span style="animation-delay:2.5s">💖</span>
+      </div>
+    </div>
+
+    <!-- Balloon 2 -->
+    <div class="balloon-wrap" id="bw2" onclick="popBalloon(2)">
+      <div class="balloon" id="b2" style="--float-dur:3.8s; --float-delay:-1s;">
+        <div class="balloon-body"></div>
+        <div class="balloon-knot"></div>
+        <div class="balloon-string"></div>
+      </div>
+      <div class="pop-particles" id="pp2"></div>
+      <div class="photo-reveal" id="ph2">
+        <img src="photo2.jpg" alt="My Love" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect fill=%22%23e3f2fd%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22%231565c0%22 font-size=%2230%22>📸</text></svg>'">
+      </div>
+      <div class="photo-hearts" id="phh2">
+        <span style="animation-delay:0s">💙</span>
+        <span style="animation-delay:0.5s">💖</span>
+        <span style="animation-delay:1s">💙</span>
+        <span style="animation-delay:1.5s">💖</span>
+        <span style="animation-delay:2s">💙</span>
+        <span style="animation-delay:2.5s">💖</span>
+      </div>
+    </div>
+
+    <!-- Balloon 3 -->
+    <div class="balloon-wrap" id="bw3" onclick="popBalloon(3)">
+      <div class="balloon" id="b3" style="--float-dur:3.5s; --float-delay:-2s;">
+        <div class="balloon-body"></div>
+        <div class="balloon-knot"></div>
+        <div class="balloon-string"></div>
+      </div>
+      <div class="pop-particles" id="pp3"></div>
+      <div class="photo-reveal" id="ph3">
+        <img src="photo3.jpg" alt="My Love" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><rect fill=%22%23e3f2fd%22 width=%22100%22 height=%22100%22/><text x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22%231565c0%22 font-size=%2230%22>📸</text></svg>'">
+      </div>
+      <div class="photo-hearts" id="phh3">
+        <span style="animation-delay:0s">💙</span>
+        <span style="animation-delay:0.5s">💖</span>
+        <span style="animation-delay:1s">💙</span>
+        <span style="animation-delay:1.5s">💖</span>
+        <span style="animation-delay:2s">💙</span>
+        <span style="animation-delay:2.5s">💖</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="message-section" id="msgSection">
+    <div class="message-card">
+      <div class="message-text">
+My cute gf, I made this for you bass kush rho,
+baki mei humesha tumhara sath dunga
+or duniya se ldna pda to ladunga bhi
+
+<span class="love">I love you 😍</span>
+      </div>
+      <div class="message-footer">💖💙💖</div>
+      <button class="final-btn" onclick="goNext()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let poppedCount = 0;
+  const totalBalloons = 3;
+
+  function popBalloon(n) {
+    const wrap = document.getElementById('bw' + n);
+    if (wrap.classList.contains('popped')) return;
+    wrap.classList.add('popped');
+
+    const balloon = document.getElementById('b' + n);
+    const particles = document.getElementById('pp' + n);
+    const photo = document.getElementById('ph' + n);
+    const hearts = document.getElementById('phh' + n);
+
+    // balloon pops then flies away upward (instead of just fading in place)
+    balloon.classList.add('flying-away');
+
+    const colors = ['#42a5f5', '#90caf9', '#e3f2fd', '#ff8a80', '#ffccbc', '#fff176'];
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('div');
+      p.className = 'pop-particle';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      const angle = (Math.PI * 2 * i) / 14;
+      const dist = 30 + Math.random() * 40;
+      p.style.setProperty('--px', Math.cos(angle) * dist + 'px');
+      p.style.setProperty('--py', Math.sin(angle) * dist + 'px');
+      p.style.width = (6 + Math.random() * 6) + 'px';
+      p.style.height = p.style.width;
+      particles.appendChild(p);
+    }
+
+    for (let i = 0; i < 20; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.top = '-10px';
+        c.style.width = (6 + Math.random() * 8) + 'px';
+        c.style.height = (6 + Math.random() * 8) + 'px';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        c.style.animationDuration = (2 + Math.random() * 2) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4000);
+      }, i * 50);
+    }
+
+    setTimeout(() => {
+      balloon.style.display = 'none';
+      photo.classList.add('show');
+      setTimeout(() => hearts.classList.add('show'), 300);
+    }, 700);
+
+    poppedCount++;
+
+    if (poppedCount === 1) {
+      document.getElementById('subHint').classList.add('hide');
+    }
+
+    if (poppedCount === totalBalloons) {
+      setTimeout(() => {
+        document.getElementById('msgSection').classList.add('show');
+        document.getElementById('msgSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 1000);
+    }
+  }
+
+  function goNext() {
+    window.location.href = "page5.html";
+  }
+</script>
+
+</body>
+</html>

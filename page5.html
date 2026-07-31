@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I Love You 🌹</title>
+<style>
+  :root{
+    --bg-deep: #0a0305;
+    --bg-glow: #2b060c;
+    --rose-1: #ff2d4d;
+    --rose-2: #c9102f;
+    --rose-3: #7a0a1f;
+    --rose-4: #ffb3bd;
+    --stem: #234d2b;
+    --stem-light: #3c7a45;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg-deep);
+    overflow: hidden;
+    font-family: 'Georgia', 'Times New Roman', serif;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 38%, var(--bg-glow) 0%, rgba(20,3,6,0.6) 35%, var(--bg-deep) 70%);
+  }
+
+  .spark {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #ff8fa3;
+    opacity: 0;
+    filter: blur(0.5px);
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-420px) translateX(20px); opacity: 0; }
+  }
+
+  .rose-wrap {
+    position: relative;
+    width: 340px;
+    height: 520px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .flower {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    transform-origin: 50% 65%;
+  }
+
+  .petal {
+    position: absolute;
+    left: 50%;
+    top: 55%;
+    width: var(--w);
+    height: var(--h);
+    background: linear-gradient(160deg, var(--rose-4) 0%, var(--rose-1) 38%, var(--rose-2) 72%, var(--rose-3) 100%);
+    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+    transform-origin: 50% 100%;
+    transform: translate(-50%, -100%) rotate(var(--angle)) scale(0.05);
+    opacity: 0;
+    box-shadow:
+      inset -6px -10px 18px rgba(0,0,0,0.45),
+      inset 4px 6px 14px rgba(255,180,190,0.25),
+      0 0 22px rgba(255,30,60,0.15);
+    animation: bloom var(--bloom-dur) cubic-bezier(.22,.9,.35,1) var(--delay) forwards;
+  }
+
+  @keyframes bloom {
+    0% {
+      transform: translate(-50%, -100%) rotate(var(--angle)) scale(0.05) rotateX(40deg);
+      opacity: 0;
+    }
+    45% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -100%) rotate(calc(var(--angle) + var(--curl))) scale(var(--scale)) rotateX(0deg);
+      opacity: 1;
+    }
+  }
+
+  .center-glow {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle, #ffdfe4 0%, #ff3355 60%, transparent 100%);
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+    opacity: 0;
+    filter: blur(2px);
+    animation: glowIn 1.6s ease-out 0.2s forwards;
+  }
+  @keyframes glowIn {
+    to { opacity: 0.9; }
+  }
+
+  .stem {
+    position: relative;
+    width: 6px;
+    height: 190px;
+    margin-top: -30px;
+    background: linear-gradient(to bottom, var(--stem-light), var(--stem));
+    border-radius: 3px;
+    transform-origin: top center;
+    transform: scaleY(0);
+    animation: growStem 1.4s ease-out 0.1s forwards;
+    box-shadow: 0 0 12px rgba(30,90,40,0.3);
+  }
+  @keyframes growStem {
+    to { transform: scaleY(1); }
+  }
+
+  .leaf {
+    position: absolute;
+    width: 46px;
+    height: 26px;
+    background: linear-gradient(135deg, var(--stem-light), var(--stem));
+    border-radius: 0% 100% 0% 100%;
+    opacity: 0;
+    animation: leafPop 0.9s ease-out forwards;
+    box-shadow: 0 0 10px rgba(30,90,40,0.25);
+  }
+  .leaf-left {
+    top: 70px;
+    left: -38px;
+    transform: rotate(-18deg) scale(0);
+    animation-delay: 1.5s;
+  }
+  .leaf-right {
+    top: 110px;
+    right: -40px;
+    transform: rotate(18deg) scale(0) scaleX(-1);
+    animation-delay: 1.7s;
+  }
+  @keyframes leafPop {
+    to { opacity: 1; transform: rotate(-18deg) scale(1); }
+  }
+
+  .message {
+    margin-top: 18px;
+    text-align: center;
+    opacity: 0;
+    animation: fadeUp 1.6s ease-out 2.8s forwards;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message .line1 {
+    font-family: 'Brush Script MT', 'Segoe Script', cursive;
+    font-size: 20px;
+    color: #f2c9ce;
+    letter-spacing: 0.5px;
+    margin: 0 0 6px 0;
+    opacity: 0.85;
+  }
+
+  .message .line2 {
+    font-family: 'Georgia', serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 40px;
+    background: linear-gradient(90deg, #ff8fa3, #ff2d4d 50%, #ff8fa3);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 30px rgba(255,45,77,0.35);
+    margin: 0;
+    animation: shimmer 4s linear infinite;
+    background-size: 200% auto;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .heart-emoji {
+    display: inline-block;
+    animation: beat 1.1s ease-in-out infinite;
+    transform-origin: center;
+  }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.15); }
+    40% { transform: scale(0.98); }
+  }
+
+  .continue-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 26px;
+    padding: 10px 22px;
+    border: 1px solid rgba(255,143,163,0.5);
+    border-radius: 30px;
+    color: #f2c9ce;
+    text-decoration: none;
+    font-family: 'Georgia', serif;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    opacity: 0;
+    animation: fadeUp 1.2s ease-out 3.6s forwards;
+    transition: background 0.25s ease, transform 0.25s ease;
+  }
+  .continue-link:hover {
+    background: rgba(255,45,77,0.15);
+    transform: translateY(-2px);
+  }
+  .continue-link .arrow {
+    display: inline-block;
+    animation: arrowMove 1.4s ease-in-out infinite;
+  }
+  @keyframes arrowMove {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(5px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="rose-wrap">
+    <div class="flower" id="flower">
+      <div class="center-glow"></div>
+    </div>
+    <div class="stem">
+      <div class="leaf leaf-left"></div>
+      <div class="leaf leaf-right"></div>
+    </div>
+  </div>
+
+  <div class="message">
+    <p class="line1">this bloomed just for you</p>
+    <p class="line2">I love you <span class="heart-emoji">❤️</span></p>
+    <a class="continue-link" href="page6.html">continue <span class="arrow">→</span></a>
+  </div>
+</div>
+
+<script>
+  const PETAL_LAYERS = [
+    { count: 5,  w: 46,  h: 66,  delayBase: 0.15, cls: 'layer-0' },
+    { count: 6,  w: 62,  h: 88,  delayBase: 0.45, cls: 'layer-1' },
+    { count: 7,  w: 82,  h: 112, delayBase: 0.85, cls: 'layer-2' },
+    { count: 8,  w: 104, h: 140, delayBase: 1.3,  cls: 'layer-3' },
+    { count: 9,  w: 128, h: 168, delayBase: 1.8,  cls: 'layer-4' },
+  ];
+
+  const flower = document.getElementById('flower');
+
+  PETAL_LAYERS.forEach((layer, li) => {
+    const angleStep = 360 / layer.count;
+    const layerOffset = li * 22 + (Math.random() - 0.5) * 8;
+
+    for (let i = 0; i < layer.count; i++) {
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+
+      const angle = layerOffset + i * angleStep + (Math.random() - 0.5) * 5;
+      const delay = layer.delayBase + i * 0.05;
+      const curl = (Math.random() - 0.5) * 6;
+      const scaleJitter = 0.94 + Math.random() * 0.12;
+      const bloomDur = 2.0 + Math.random() * 0.4;
+
+      petal.style.setProperty('--w', `${layer.w}px`);
+      petal.style.setProperty('--h', `${layer.h}px`);
+      petal.style.setProperty('--angle', `${angle}deg`);
+      petal.style.setProperty('--curl', `${curl}deg`);
+      petal.style.setProperty('--scale', scaleJitter);
+      petal.style.setProperty('--delay', `${delay}s`);
+      petal.style.setProperty('--bloom-dur', `${bloomDur}s`);
+
+      flower.appendChild(petal);
+    }
+  });
+
+  const stage = document.getElementById('stage');
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('div');
+    s.className = 'spark';
+    s.style.left = `${40 + Math.random() * 20}%`;
+    s.style.bottom = `${10 + Math.random() * 20}%`;
+    s.style.animationDuration = `${5 + Math.random() * 4}s`;
+    s.style.animationDelay = `${2 + Math.random() * 6}s`;
+    stage.appendChild(s);
+  }
+</script>
+
+</body>
+</html>

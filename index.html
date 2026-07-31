@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enter Passcode 💛</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Quicksand:wght@500;600;700&display=swap');
+
+  :root{
+    --plaid-a: #eef2df;
+    --plaid-b: #dfe8ca;
+    --plaid-line: #cdd9ae;
+    --pink: #e8697f;
+    --pink-dark: #d24f66;
+    --cream: #fffaf3;
+    --heart: #e8697f;
+    --chick: #f4dfa0;
+    --chick-line: #8a6b3d;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0; padding:0; height:100%;
+    font-family: 'Quicksand', sans-serif;
+    overflow:hidden;
+  }
+
+  .stage{
+    height:100vh;
+    width:100vw;
+    display:flex;
+  }
+
+  .left{
+    position:relative;
+    flex: 1.05;
+    background:
+      repeating-linear-gradient(90deg, var(--plaid-line) 0 2px, transparent 2px 64px),
+      repeating-linear-gradient(0deg, var(--plaid-line) 0 2px, transparent 2px 64px),
+      repeating-linear-gradient(90deg, var(--plaid-a) 0 32px, var(--plaid-b) 32px 64px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+
+  .stars span{
+    position:absolute;
+    font-size: 22px;
+    color: var(--heart);
+    filter: drop-shadow(0 0 2px rgba(0,0,0,0.15));
+    animation: twinkle 2.6s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ transform: scale(1) rotate(0deg); opacity:0.9; }
+    50%{ transform: scale(1.15) rotate(8deg); opacity:1; }
+  }
+
+  .portrait-wrap{
+    position:relative;
+    width: min(62vh, 78%);
+    aspect-ratio: 3/4;
+  }
+
+  .heart-frame{
+    position:absolute;
+    inset:0;
+    border-radius: 50%;
+    background: var(--cream);
+    box-shadow: 0 10px 30px rgba(80,60,30,0.18);
+  }
+
+  .heart-ring{
+    position:absolute;
+    inset:0;
+  }
+
+  .portrait-inner{
+    position:absolute;
+    inset: 34px;
+    border-radius:50%;
+    overflow:hidden;
+    background: linear-gradient(180deg, #e9f2cf 0%, #cfe4a8 60%, #b9d98c 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .right{
+    flex:1;
+    background: linear-gradient(160deg, var(--pink) 0%, var(--pink-dark) 100%);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    color: var(--cream);
+    padding: 40px;
+    position:relative;
+  }
+
+  .title{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size: clamp(22px, 3vw, 30px);
+    letter-spacing: 0.5px;
+    margin-bottom: 28px;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.08);
+  }
+
+  .dots{
+    display:flex;
+    gap:16px;
+    margin-bottom: 34px;
+  }
+  .dot-box{
+    width:56px; height:56px;
+    border-radius:14px;
+    border: 3px solid var(--cream);
+    background: rgba(255,255,255,0.08);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Baloo 2';
+    font-size: 26px;
+    transition: transform .15s ease, background .2s ease;
+  }
+  .dot-box.filled{
+    background: var(--cream);
+    color: var(--pink-dark);
+    transform: scale(1.06);
+  }
+  .dot-box.wrong{
+    animation: shake .4s ease;
+    border-color: #ffd7de;
+  }
+  @keyframes shake{
+    0%,100%{ transform: translateX(0); }
+    25%{ transform: translateX(-8px); }
+    75%{ transform: translateX(8px); }
+  }
+
+  .pad{
+    display:grid;
+    grid-template-columns: repeat(3, 74px);
+    gap: 16px;
+  }
+
+  .key{
+    width:74px; height:74px;
+    border-radius:50%;
+    border: none;
+    background: var(--cream);
+    color: var(--pink-dark);
+    font-family:'Baloo 2';
+    font-weight:700;
+    font-size: 24px;
+    cursor:pointer;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.12), 0 6px 10px rgba(0,0,0,0.12);
+    transition: transform .08s ease, box-shadow .08s ease;
+    position:relative;
+  }
+  .key:active{
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.12);
+  }
+  .key u{ text-decoration:none; }
+
+  .hint{
+    margin-top: 26px;
+    font-size:13px;
+    opacity:0.85;
+    letter-spacing:0.3px;
+  }
+
+  .unlock-overlay{
+    position:fixed; inset:0;
+    background: var(--cream);
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column;
+    opacity:0; pointer-events:none;
+    transition: opacity .6s ease;
+    cursor: pointer;
+  }
+  .unlock-overlay.show{ opacity:1; pointer-events:all; }
+  .unlock-overlay h1{
+    font-family:'Baloo 2';
+    color: var(--pink-dark);
+    font-size: clamp(28px,4vw,42px);
+  }
+  .unlock-overlay p{
+    color:#8a6b3d;
+    font-family:'Quicksand';
+  }
+  .unlock-overlay .tap-hint{
+    margin-top: 18px;
+    font-size: 13px;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 720px){
+    .stage{ flex-direction: column; }
+    .left{ flex: 0.9; }
+    .right{ flex:1.1; padding:24px; }
+    .pad{ grid-template-columns: repeat(3, 62px); gap:12px; }
+    .key{ width:62px; height:62px; font-size:20px; }
+    .dot-box{ width:44px; height:44px; font-size:20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="left">
+    <div class="stars" id="stars"></div>
+    <div class="portrait-wrap">
+      <div class="heart-frame">
+        <svg class="heart-ring" viewBox="0 0 300 400" width="100%" height="100%">
+          <defs>
+            <path id="heartPath" d="M150,20 C150,20 20,20 20,150 C20,300 150,340 150,380 C150,340 280,300 280,150 C280,20 150,20 150,20 Z" fill="none"/>
+          </defs>
+          <g id="heartsGroup"></g>
+        </svg>
+      </div>
+      <div class="portrait-inner">
+        <svg width="72%" viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="110" cy="235" rx="70" ry="14" fill="#a9cd7e" opacity="0.5"/>
+          <path d="M60,150 C45,110 60,60 110,55 C160,60 175,110 160,150 C170,175 168,205 150,220 C135,232 85,232 70,220 C52,205 50,175 60,150 Z"
+                fill="var(--chick)" stroke="var(--chick-line)" stroke-width="4"/>
+          <ellipse cx="88" cy="222" rx="14" ry="9" fill="#f0a94e" stroke="var(--chick-line)" stroke-width="3"/>
+          <ellipse cx="132" cy="222" rx="14" ry="9" fill="#f0a94e" stroke="var(--chick-line)" stroke-width="3"/>
+          <path d="M95,118 Q110,108 125,118 Q110,128 95,118 Z" fill="#f0a94e" stroke="var(--chick-line)" stroke-width="3"/>
+          <circle cx="93" cy="105" r="4.5" fill="#4a3620"/>
+          <circle cx="128" cy="105" r="4.5" fill="#4a3620"/>
+          <ellipse cx="78" cy="118" rx="8" ry="5" fill="#f3a9a9" opacity="0.7"/>
+          <ellipse cx="143" cy="118" rx="8" ry="5" fill="#f3a9a9" opacity="0.7"/>
+          <path d="M65,165 Q90,190 110,180 Q130,190 155,165 Q140,205 110,205 Q80,205 65,165 Z"
+                fill="#f7e8b8" stroke="var(--chick-line)" stroke-width="3"/>
+          <g transform="translate(95,150)">
+            <circle cx="0" cy="0" r="12" fill="#f2b64c" stroke="#c98a2a" stroke-width="2"/>
+            <circle cx="0" cy="0" r="5" fill="#fff6df"/>
+            <g transform="translate(28,-8)">
+              <circle cx="0" cy="-10" r="7" fill="#fff" stroke="#d9d2c2" stroke-width="1.5"/>
+              <circle cx="-8" cy="0" r="7" fill="#fff" stroke="#d9d2c2" stroke-width="1.5"/>
+              <circle cx="8" cy="0" r="7" fill="#fff" stroke="#d9d2c2" stroke-width="1.5"/>
+              <circle cx="0" cy="8" r="7" fill="#fff" stroke="#d9d2c2" stroke-width="1.5"/>
+              <circle cx="0" cy="0" r="6" fill="#f2b64c"/>
+            </g>
+            <path d="M0,10 Q-6,28 -2,42" stroke="#7fae52" stroke-width="3" fill="none"/>
+            <path d="M-2,42 Q-14,38 -18,26" stroke="#7fae52" stroke-width="3" fill="none"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="title">Enter a passcode 💌</div>
+    <div class="dots" id="dots">
+      <div class="dot-box"></div>
+      <div class="dot-box"></div>
+      <div class="dot-box"></div>
+      <div class="dot-box"></div>
+    </div>
+    <div class="pad" id="pad">
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key" data-k="7">7</button>
+      <button class="key" data-k="8">8</button>
+      <button class="key" data-k="9">9</button>
+      <button class="key" data-k="*">*</button>
+      <button class="key" data-k="0">0</button>
+      <button class="key" data-k="#">#</button>
+    </div>
+    <div class="hint">hint: sirf tumhe pata hai 🤍</div>
+  </div>
+</div>
+
+<div class="unlock-overlay" id="unlockOverlay">
+  <h1>Unlocked 🎉</h1>
+  <p>chalo ab andar chalte hai...</p>
+  <p class="tap-hint">tap anywhere to continue</p>
+</div>
+
+<script>
+  const heartsGroup = document.getElementById('heartsGroup');
+  const path = document.getElementById('heartPath');
+  const heartCount = 26;
+  const heartSVG = (x,y,scale,rot) => `<path transform="translate(${x},${y}) rotate(${rot}) scale(${scale})"
+      d="M0,-3 C0,-6 -6,-6 -6,-1 C-6,3 0,8 0,8 C0,8 6,3 6,-1 C6,-6 0,-6 0,-3 Z"
+      fill="#e8697f" stroke="#b23f52" stroke-width="0.6"/>`;
+  const total = path.getTotalLength();
+  let heartsHTML = '';
+  for(let i=0;i<heartCount;i++){
+    const pt = path.getPointAtLength((i/heartCount)*total);
+    const next = path.getPointAtLength(((i+0.5)/heartCount)*total);
+    const angle = Math.atan2(next.y-pt.y, next.x-pt.x) * 180/Math.PI;
+    heartsHTML += heartSVG(pt.x, pt.y, 1.6, angle+90);
+  }
+  heartsGroup.innerHTML = heartsHTML;
+
+  const starsWrap = document.getElementById('stars');
+  const starPositions = [
+    [8,8],[92,6],[15,42],[85,38],[6,78],[90,70],[50,92],[48,6]
+  ];
+  starPositions.forEach((p,i)=>{
+    const s = document.createElement('span');
+    s.textContent = '✦';
+    s.style.left = p[0]+'%';
+    s.style.top = p[1]+'%';
+    s.style.animationDelay = (i*0.3)+'s';
+    starsWrap.appendChild(s);
+  });
+
+  const CODE = "1702";
+  let entered = "";
+  const dotBoxes = [...document.querySelectorAll('.dot-box')];
+  const overlay = document.getElementById('unlockOverlay');
+
+  function renderDots(){
+    dotBoxes.forEach((box,i)=>{
+      box.classList.remove('wrong');
+      if(i < entered.length){
+        box.classList.add('filled');
+        box.textContent = '•';
+      } else {
+        box.classList.remove('filled');
+        box.textContent = '';
+      }
+    });
+  }
+
+  function wrongShake(){
+    dotBoxes.forEach(b=>b.classList.add('wrong'));
+    setTimeout(()=>{
+      entered = "";
+      renderDots();
+    }, 420);
+  }
+
+  document.getElementById('pad').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.key');
+    if(!btn) return;
+    const k = btn.dataset.k;
+
+    if(k === '*'){
+      entered = entered.slice(0,-1);
+      renderDots();
+      return;
+    }
+    if(k === '#'){
+      entered = "";
+      renderDots();
+      return;
+    }
+    if(entered.length >= 4) return;
+    entered += k;
+    renderDots();
+
+    if(entered.length === 4){
+      setTimeout(()=>{
+        if(entered === CODE){
+          overlay.classList.add('show');
+          // auto-continue to page2 after a short pause; tapping anywhere skips the wait
+          setTimeout(goNext, 2200);
+        } else {
+          wrongShake();
+        }
+      }, 150);
+    }
+  });
+
+  window.addEventListener('keydown', (e)=>{
+    if(/^[0-9]$/.test(e.key) || e.key === '*' || e.key === '#'){
+      document.querySelector(`.key[data-k="${e.key}"]`)?.click();
+    } else if(e.key === 'Backspace'){
+      document.querySelector('.key[data-k="*"]').click();
+    }
+  });
+
+  function goNext(){
+    window.location.href = "page2.html";
+  }
+  overlay.addEventListener('click', goNext);
+</script>
+
+</body>
+</html>

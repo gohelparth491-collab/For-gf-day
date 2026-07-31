@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Happy GF Day 💌</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Quicksand:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Quicksand', sans-serif;
+    background: linear-gradient(180deg, #fff0f3 0%, #ffe4ec 40%, #fff8f5 100%);
+    touch-action: none;
+    user-select: none;
+  }
+
+  .bg-heart {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    animation: floatUp linear infinite;
+    z-index: 0;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.5; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+  }
+
+  .stage {
+    position: relative;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 1;
+  }
+
+  .envelope-wrap {
+    margin-top: 10vh;
+    position: relative;
+    width: min(280px, 72vw);
+    height: min(190px, 49vw);
+    filter: drop-shadow(0 10px 25px rgba(200,100,100,0.22));
+    transition: transform 0.3s ease;
+  }
+  .envelope-wrap.hit { animation: envShake 0.4s ease; }
+  @keyframes envShake {
+    0%,100%{ transform: scale(1); }
+    30%{ transform: scale(1.06); }
+    60%{ transform: scale(0.98); }
+  }
+
+  .envelope-svg { width: 100%; height: 100%; overflow: visible; }
+  .env-body { fill: #fff; stroke: #d97b73; stroke-width: 2.5; }
+  .env-flap {
+    fill: #ffd6d6; stroke: #d97b73; stroke-width: 2;
+    transform-origin: 50% 33%; transform-box: fill-box;
+    transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .env-flap.open { transform: rotateX(180deg); fill: #ffe0e0; }
+  .env-front { fill: rgba(255,255,255,0.95); stroke: #d97b73; stroke-width: 1.5; }
+  .env-side { fill: rgba(255,240,240,0.9); stroke: #d97b73; stroke-width: 1.2; }
+
+  .letter-peek { opacity: 0; transform: translateY(25px); transition: all 0.6s ease 0.3s; }
+  .letter-peek.show { opacity: 1; transform: translateY(0); }
+
+  .heart-seal {
+    fill: #ff6b9d;
+    filter: drop-shadow(0 2px 4px rgba(255,107,157,0.4));
+    transition: transform 0.3s ease;
+  }
+  .heart-seal.pulse { animation: sealPulse 0.4s ease 2; }
+  @keyframes sealPulse { 0%,100%{ transform: scale(1); } 50%{ transform: scale(1.3); } }
+
+  .gf-title {
+    margin-top: 22px;
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 800;
+    font-size: clamp(26px, 7vw, 48px);
+    color: #d24f66;
+    text-shadow: 0 2px 8px rgba(210,79,102,0.2);
+    letter-spacing: 1px;
+  }
+
+  .instruction {
+    margin-top: 8px;
+    font-size: clamp(13px, 3.5vw, 18px);
+    color: #c97a7a;
+    font-weight: 600;
+    opacity: 0.85;
+    animation: pulseText 2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes pulseText { 0%,100%{ opacity: 0.85; } 50%{ opacity: 0.45; } }
+  .instruction.hide { opacity: 0 !important; animation: none; transition: opacity 0.4s; }
+
+  .bow-area {
+    position: absolute;
+    bottom: 7vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 160px;
+    height: 120px;
+    cursor: grab;
+    z-index: 10;
+  }
+  .bow-area:active { cursor: grabbing; }
+
+  .bow-svg { width: 100%; height: 100%; overflow: visible; }
+  .bow-arc { fill: none; stroke: #8B5A2B; stroke-width: 4; stroke-linecap: round; }
+  .bow-string { stroke: #5a3a1a; stroke-width: 1.5; }
+  .bow-grip { fill: #a06b3a; }
+
+  .arrow {
+    position: absolute;
+    width: 70px;
+    height: 6px;
+    top: 50%;
+    left: 50%;
+    margin-left: -35px;
+    margin-top: -3px;
+    pointer-events: none;
+    z-index: 12;
+    transform-origin: center center;
+    transform: rotate(-90deg);
+    transition: opacity 0.15s ease;
+  }
+
+  .arrow-shaft {
+    position: absolute;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, #8B5A2B, #a06b3a);
+    border-radius: 3px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .arrow-head {
+    position: absolute;
+    right: -12px; top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-left: 14px solid #ff6b6b;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+  }
+  .arrow-fletch {
+    position: absolute;
+    left: -6px; top: 50%;
+    transform: translateY(-50%);
+    width: 12px; height: 12px;
+    background: #ff6b6b;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  /* flying arrow (spawned fresh for guaranteed flight to the envelope) */
+  .flying-arrow {
+    position: fixed;
+    width: 70px;
+    height: 14px;
+    left: 0; top: 0;
+    pointer-events: none;
+    z-index: 60;
+    will-change: transform;
+  }
+  .flying-arrow .arrow-shaft { width: 70px; height: 6px; top: 4px; }
+  .flying-arrow .arrow-head { right: -12px; }
+  .flying-arrow .arrow-fletch { left: -6px; }
+
+  .aim-line {
+    position: absolute;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255,107,157,0.7), transparent);
+    transform-origin: left center;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 8;
+    border-radius: 1px;
+  }
+  .aim-line.show { opacity: 1; }
+
+  .burst-heart {
+    position: absolute;
+    font-size: 20px;
+    pointer-events: none;
+    z-index: 15;
+    animation: burstFly 1.6s ease-out forwards;
+  }
+  @keyframes burstFly {
+    0% { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(0.3); opacity: 0; }
+  }
+
+  .skip-hint {
+    position: fixed;
+    top: 16px; right: 16px;
+    font-size: 12px;
+    color: rgba(180,100,100,0.5);
+    background: rgba(255,255,255,0.6);
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    z-index: 50;
+    border: 1px solid rgba(200,150,150,0.2);
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+  }
+
+  .letter-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35);
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.6s ease;
+    z-index: 100;
+  }
+  .letter-overlay.show { opacity: 1; pointer-events: all; }
+
+  .letter-card {
+    background: linear-gradient(180deg, #fffaf7 0%, #fff5f0 100%);
+    width: min(520px, 94vw);
+    max-height: 88vh;
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    overflow-y: auto;
+    transform: scale(0.85) translateY(30px);
+    transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .letter-overlay.show .letter-card { transform: scale(1) translateY(0); }
+  .letter-card::-webkit-scrollbar { width: 5px; }
+  .letter-card::-webkit-scrollbar-thumb { background: #ffd6d6; border-radius: 3px; }
+
+  .letter-header { text-align: center; margin-bottom: 18px; }
+  .letter-header h2 {
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 800;
+    font-size: clamp(22px, 6vw, 34px);
+    color: #d24f66;
+  }
+  .letter-divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, transparent, #ff9db8, transparent);
+    margin: 10px auto; border-radius: 2px;
+  }
+  .letter-content {
+    font-size: clamp(14px, 3.8vw, 17px);
+    line-height: 1.85;
+    color: #5a3a3a;
+    text-align: center;
+    white-space: pre-line;
+    font-weight: 500;
+  }
+  .letter-content .highlight { color: #d24f66; font-weight: 700; }
+  .letter-footer { text-align: center; margin-top: 20px; font-size: 24px; }
+
+  .continue-btn {
+    display: block; margin: 24px auto 0;
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 700;
+    font-size: clamp(15px, 4vw, 19px);
+    color: #fff;
+    background: linear-gradient(135deg, #ff6b9d, #ff8fab);
+    border: none;
+    padding: 14px 40px;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255,107,157,0.4);
+    transition: transform 0.2s;
+  }
+  .continue-btn:hover { transform: scale(1.05); }
+  .continue-btn:active { transform: scale(0.97); }
+
+  @media (max-width: 480px) {
+    .bow-area { width: 140px; height: 100px; bottom: 5vh; }
+    .envelope-wrap { margin-top: 8vh; }
+    .letter-card { padding: 22px 18px; border-radius: 20px; }
+  }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<div id="bgHearts"></div>
+<div class="skip-hint" onclick="skipToLetter()">skip ➜</div>
+
+<div class="stage" id="stage">
+  <div class="envelope-wrap" id="envelopeWrap">
+    <svg class="envelope-svg" viewBox="0 0 280 190" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <filter id="es">
+          <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="rgba(200,100,100,0.2)"/>
+        </filter>
+      </defs>
+      <rect x="20" y="65" width="240" height="110" rx="4" class="env-body" filter="url(#es)"/>
+      <g class="letter-peek" id="letterPeek">
+        <rect x="42" y="38" width="196" height="100" rx="3" fill="#fffaf5" stroke="#f0d0b0" stroke-width="1.5"/>
+        <line x1="58" y1="62" x2="222" y2="62" stroke="#f0d0b0" stroke-width="1.2"/>
+        <line x1="58" y1="80" x2="222" y2="80" stroke="#f0d0b0" stroke-width="1.2"/>
+        <line x1="58" y1="98" x2="190" y2="98" stroke="#f0d0b0" stroke-width="1.2"/>
+        <text x="140" y="128" text-anchor="middle" font-family="Baloo 2" font-size="15" fill="#d24f66" font-weight="700">Open Me 💌</text>
+      </g>
+      <path d="M20,65 L140,140 L20,175" class="env-side"/>
+      <path d="M260,65 L140,140 L260,175" class="env-side"/>
+      <path d="M20,175 L140,105 L260,175" class="env-front"/>
+      <path id="envFlap" d="M20,65 L140,145 L260,65" class="env-flap"/>
+      <g id="heartSeal" class="heart-seal" transform="translate(140, 108)">
+        <path d="M0,-9 C-5,-16 -14,-11 -14,-4 C-14,3 0,12 0,12 C0,12 14,3 14,-4 C14,-11 5,-16 0,-9 Z" transform="scale(1.3)"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="gf-title">Happy GF Day</div>
+  <div class="instruction" id="instruction">🏹 Pull back & release to shoot Cupid's arrow</div>
+
+  <div class="bow-area" id="bowArea">
+    <svg class="bow-svg" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid meet">
+      <path d="M10,60 Q80,8 150,60" class="bow-arc"/>
+      <path d="M10,60 Q80,112 150,60" class="bow-arc"/>
+      <line id="bowString" x1="10" y1="60" x2="150" y2="60" class="bow-string"/>
+      <rect x="75" y="52" width="10" height="16" rx="3" class="bow-grip"/>
+    </svg>
+    <div class="arrow" id="arrow">
+      <div class="arrow-shaft"></div>
+      <div class="arrow-head"></div>
+      <div class="arrow-fletch"></div>
+    </div>
+  </div>
+
+  <div class="aim-line" id="aimLine"></div>
+</div>
+
+<div class="letter-overlay" id="letterOverlay">
+  <div class="letter-card">
+    <div class="letter-header">
+      <h2>For My Love 💖</h2>
+      <div class="letter-divider"></div>
+    </div>
+    <div class="letter-content">
+Tum chaand jaisi ho, aur main us chaand ka ek chhota sa daag...
+Log shayad daag dekhte honge, par meri nazar sirf tumhari roshni par tikti hai.
+
+Tumhari zulfon ki jitni tareef karun, utni kam lagti hai.
+Hawa jab unhe chhoo kar guzarti hai, lagta hai waqt bhi ek pal ke liye tham gaya ho.
+
+Tumhari aankhen ek gehre samundar jaisi hain,
+jinme har baar kho jaane ka dil karta hai.
+
+Kabhi ek baar tumhare hothon ko chum kar bas itna kehna chahta hoon...
+<span class="highlight">"Haan, tum hi duniya ki sabse khoobsurat ladki ho."</span>
+
+Mujhe tumhari har baat sunni hai, har hasi sambhal kar rakhni hai.
+Aur har roz tumse bas ek hi baat kehni hai...
+<span class="highlight">"Mujhe tumse bahut pyaar hai." ❤️</span>
+
+Zindagi bhar tumhara saath nibhana chahta hoon,
+aur apni mohabbat ki har kahani mein sirf tumhara hi naam likhna chahta hoon.
+
+Meri har dua, meri har khushi aur mera har kal... <span class="highlight">sirf tum ho. 💖</span>
+    </div>
+    <div class="letter-footer">💌</div>
+    <button class="continue-btn" onclick="goNext()">Continue →</button>
+  </div>
+</div>
+
+<script>
+  // Background hearts
+  const bgContainer = document.getElementById('bgHearts');
+  const heartEmojis = ['❤️','💖','💕','💗','💝','💘'];
+  for (let i = 0; i < 16; i++) {
+    const h = document.createElement('div');
+    h.className = 'bg-heart';
+    h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.fontSize = (14 + Math.random() * 20) + 'px';
+    h.style.animationDuration = (5 + Math.random() * 7) + 's';
+    h.style.animationDelay = Math.random() * 8 + 's';
+    bgContainer.appendChild(h);
+  }
+
+  const bowArea = document.getElementById('bowArea');
+  const arrow = document.getElementById('arrow');
+  const aimLine = document.getElementById('aimLine');
+  const envelopeWrap = document.getElementById('envelopeWrap');
+  const envFlap = document.getElementById('envFlap');
+  const heartSeal = document.getElementById('heartSeal');
+  const letterPeek = document.getElementById('letterPeek');
+  const instruction = document.getElementById('instruction');
+  const letterOverlay = document.getElementById('letterOverlay');
+  const bowString = document.getElementById('bowString');
+
+  let isDragging = false;
+  let bowCenter = { x: 0, y: 0 };
+  let arrowAngle = -90; // pointing up
+  let lastPull = 0;
+
+  function getBowCenter() {
+    const rect = bowArea.getBoundingClientRect();
+    return { x: rect.left + rect.width/2, y: rect.top + rect.height/2 };
+  }
+
+  function updateAim(clientX, clientY) {
+    bowCenter = getBowCenter();
+    const dx = clientX - bowCenter.x;
+    const dy = clientY - bowCenter.y;
+    let angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+    if (angle > -30) angle = -30;
+    if (angle < -150) angle = -150;
+    arrowAngle = angle;
+
+    arrow.style.transform = `rotate(${arrowAngle}deg)`;
+
+    const pull = Math.min(Math.sqrt(dx*dx + dy*dy), 60);
+    lastPull = pull;
+    const sx = 10 + (Math.cos(angle * Math.PI/180) * pull * 0.12) + 70;
+    const sy = 60 + (Math.sin(angle * Math.PI/180) * pull * 0.12);
+    bowString.setAttribute('x2', sx);
+    bowString.setAttribute('y2', sy);
+
+    const lineLen = Math.min(pull * 2, 140);
+    aimLine.style.left = bowCenter.x + 'px';
+    aimLine.style.top = bowCenter.y + 'px';
+    aimLine.style.width = lineLen + 'px';
+    aimLine.style.transform = `rotate(${angle}deg)`;
+    aimLine.classList.add('show');
+  }
+
+  function resetBow() {
+    bowString.setAttribute('x2', 150);
+    bowString.setAttribute('y2', 60);
+    aimLine.classList.remove('show');
+    arrow.style.transform = 'rotate(-90deg)';
+    arrowAngle = -90;
+    arrow.style.opacity = '1';
+  }
+
+  // ---- FIX: arrow now always flies straight to the envelope's real position ----
+  function shootArrow() {
+    // hide the resting arrow on the bow while the real shot flies
+    arrow.style.opacity = '0';
+
+    const startPt = getBowCenter();
+    const envRect = envelopeWrap.getBoundingClientRect();
+    const targetX = envRect.left + envRect.width / 2;
+    const targetY = envRect.top + envRect.height / 2 + 8;
+
+    const flyer = document.createElement('div');
+    flyer.className = 'flying-arrow';
+    flyer.innerHTML = `
+      <div class="arrow-shaft"></div>
+      <div class="arrow-head"></div>
+      <div class="arrow-fletch"></div>`;
+    document.body.appendChild(flyer);
+
+    // slight arc so it looks like a real shot, always ending exactly on the envelope
+    const midX = (startPt.x + targetX) / 2;
+    const midY = Math.min(startPt.y, targetY) - 90;
+
+    const duration = 480;
+    const t0 = performance.now();
+
+    function frame(now) {
+      const t = Math.min((now - t0) / duration, 1);
+      const x = (1 - t) * (1 - t) * startPt.x + 2 * (1 - t) * t * midX + t * t * targetX;
+      const y = (1 - t) * (1 - t) * startPt.y + 2 * (1 - t) * t * midY + t * t * targetY;
+
+      const dx = 2 * (1 - t) * (midX - startPt.x) + 2 * t * (targetX - midX);
+      const dy = 2 * (1 - t) * (midY - startPt.y) + 2 * t * (targetY - midY);
+      const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+      flyer.style.transform = `translate(${x - 35}px, ${y - 7}px) rotate(${angle}deg)`;
+
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        flyer.remove();
+        hitEnvelope();
+        setTimeout(resetBow, 250);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  let opened = false;
+  function hitEnvelope() {
+    if (opened) return;
+    opened = true;
+
+    envelopeWrap.classList.add('hit');
+    heartSeal.classList.add('pulse');
+
+    const rect = envelopeWrap.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    for (let i = 0; i < 18; i++) {
+      const bh = document.createElement('div');
+      bh.className = 'burst-heart';
+      bh.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+      bh.style.left = cx + 'px';
+      bh.style.top = cy + 'px';
+      bh.style.setProperty('--tx', ((Math.random()-0.5)*280) + 'px');
+      bh.style.setProperty('--ty', ((Math.random()-1.2)*220) + 'px');
+      document.body.appendChild(bh);
+      setTimeout(() => bh.remove(), 2000);
+    }
+
+    setTimeout(() => envFlap.classList.add('open'), 200);
+    setTimeout(() => letterPeek.classList.add('show'), 500);
+    setTimeout(() => {
+      instruction.classList.add('hide');
+      letterOverlay.classList.add('show');
+    }, 1300);
+  }
+
+  bowArea.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    updateAim(e.clientX, e.clientY);
+    instruction.classList.add('hide');
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    updateAim(e.clientX, e.clientY);
+  });
+  window.addEventListener('mouseup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (lastPull > 15) shootArrow(); else resetBow();
+  });
+
+  bowArea.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    isDragging = true;
+    const t = e.touches[0];
+    updateAim(t.clientX, t.clientY);
+    instruction.classList.add('hide');
+  }, {passive: false});
+  window.addEventListener('touchmove', (e) => {
+    if (!isDragging) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    updateAim(t.clientX, t.clientY);
+  }, {passive: false});
+  window.addEventListener('touchend', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (lastPull > 15) shootArrow(); else resetBow();
+  });
+
+  function skipToLetter() {
+    if (opened) return;
+    hitEnvelope();
+  }
+
+  function goNext() {
+    window.location.href = "page4.html";
+  }
+</script>
+
+</body>
+</html>

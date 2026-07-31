@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heart Reveal 💛</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Quicksand:wght@500;600&display=swap');
+
+  html, body{
+    margin:0; padding:0;
+    background:#000;
+    min-height:100%;
+    overflow-x:hidden;
+    font-family: 'Quicksand', sans-serif;
+  }
+  .stage{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding: 40px 20px;
+  }
+  canvas{
+    display:block;
+  }
+  .skip{
+    position:fixed;
+    top:20px; right:20px;
+    color:#fff;
+    opacity:0.5;
+    font-size:13px;
+    background:none;
+    border:1px solid rgba(255,255,255,0.3);
+    padding:6px 14px;
+    border-radius:20px;
+    cursor:pointer;
+    font-family:'Quicksand';
+    z-index:5;
+  }
+  .skip:hover{ opacity:0.9; }
+
+  .reveal{
+    text-align:center;
+    margin-top: 10px;
+    max-width: 900px;
+  }
+  .title{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size: clamp(28px, 7vw, 72px);
+    color:#ff6f9c;
+    text-shadow:
+      0 0 10px rgba(255,111,156,0.9),
+      0 0 24px rgba(255,111,156,0.7),
+      0 0 48px rgba(255,80,140,0.5),
+      0 0 90px rgba(255,80,140,0.35);
+    opacity:0;
+    transform: translateY(16px) scale(0.96);
+  }
+  .subtitle{
+    margin-top: 18px;
+    font-size: clamp(14px, 2.2vw, 24px);
+    color: #f7b8cc;
+    opacity:0;
+    transform: translateY(16px);
+  }
+  .btn-wrap{
+    margin-top: 36px;
+    opacity:0;
+    transform: translateY(16px);
+  }
+  .reveal.show .title{
+    animation: riseIn 0.9s ease forwards;
+  }
+  .reveal.show .subtitle{
+    animation: riseIn 0.9s ease forwards;
+    animation-delay: 0.35s;
+  }
+  .reveal.show .btn-wrap{
+    animation: riseIn 0.9s ease forwards;
+    animation-delay: 0.7s;
+  }
+  @keyframes riseIn{
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+
+  .continue-btn{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size: clamp(16px, 2.4vw, 24px);
+    color:#fff;
+    background: linear-gradient(135deg, #ff5f95, #ff9db8);
+    border:none;
+    padding: 16px 40px;
+    border-radius: 60px;
+    cursor:pointer;
+    box-shadow: 0 0 20px rgba(255,110,155,0.6), 0 0 44px rgba(255,90,140,0.35);
+    transition: transform .15s ease, box-shadow .2s ease;
+  }
+  .continue-btn:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 0 28px rgba(255,110,155,0.85), 0 0 60px rgba(255,90,140,0.5);
+  }
+  .continue-btn:active{
+    transform: translateY(1px) scale(0.98);
+  }
+</style>
+</head>
+<body>
+
+<button class="skip" id="skipBtn">skip ➜</button>
+
+<div class="stage">
+  <canvas id="c"></canvas>
+  <div class="reveal" id="reveal">
+    <div class="title">You are my everything</div>
+    <div class="subtitle">Every beat of my heart whispers your name</div>
+    <div class="btn-wrap">
+      <button class="continue-btn" id="continueBtn">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+function resize(){
+  const maxW = Math.min(window.innerWidth * 0.92, 640);
+  const maxH = Math.min(window.innerHeight * 0.55, 520);
+  const size = Math.min(maxW, maxH);
+  canvas.width = size;
+  canvas.height = size;
+}
+resize();
+window.addEventListener('resize', ()=>{ resize(); computeHeartPoints(); redrawUpTo(drawn); });
+
+const colors = ["#ff5d8f","#ff8fab","#ffd6e0","#ffe08a","#8ecae6","#a0e7a0","#c9a0f7","#ff9f68"];
+
+const N = 200;
+let points = [];
+
+function computeHeartPoints(){
+  points = [];
+  const w = canvas.width, h = canvas.height;
+  const scale = Math.min(w, h) / 40;
+  const cx = w/2;
+  const cy = h/2 + scale*4;
+
+  for(let i=0;i<N;i++){
+    const t = (i/N) * Math.PI * 2;
+    const x = 16 * Math.pow(Math.sin(t), 3);
+    const y = 13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t);
+    points.push({
+      x: cx + x*scale,
+      y: cy - y*scale,
+      color: colors[i % colors.length]
+    });
+  }
+}
+computeHeartPoints();
+window.addEventListener('resize', computeHeartPoints);
+
+function origin(){
+  return { x: canvas.width/2, y: canvas.height/2 + Math.min(canvas.width, canvas.height)/40 * 4 };
+}
+
+function redrawUpTo(count){
+  ctx.clearRect(0,0,canvas.width, canvas.height);
+  const o = origin();
+  for(let i=0;i<count;i++){
+    const p = points[i];
+    ctx.beginPath();
+    ctx.moveTo(o.x, o.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.85;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    drawStarTip(p.x, p.y, p.color);
+  }
+}
+
+let drawn = 0;
+const speed = 3;
+
+function drawStarTip(x, y, color){
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.4;
+  ctx.save();
+  ctx.translate(x, y);
+  for(let a=0; a<8; a++){
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.rotate(Math.PI/4);
+    ctx.lineTo(6,0);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function animate(){
+  const o = origin();
+  const target = Math.min(drawn + speed, N);
+
+  for(let i=drawn; i<target; i++){
+    const p = points[i];
+    ctx.beginPath();
+    ctx.moveTo(o.x, o.y);
+    ctx.lineTo(p.x, p.y);
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.85;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    drawStarTip(p.x, p.y, p.color);
+  }
+  drawn = target;
+
+  if(drawn < N){
+    requestAnimationFrame(animate);
+  } else {
+    document.getElementById('reveal').classList.add('show');
+  }
+}
+requestAnimationFrame(animate);
+
+document.getElementById('skipBtn').addEventListener('click', ()=>{
+  drawn = N;
+  redrawUpTo(N);
+  document.getElementById('reveal').classList.add('show');
+});
+
+document.getElementById('continueBtn').addEventListener('click', ()=>{
+  window.location.href = "page3.html";
+});
+</script>
+
+</body>
+</html>
